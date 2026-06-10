@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Media Query Builder</title>
+<meta name="description" content="Visual builder for CSS @media rules. Configure breakpoints, conditions, and generate production-ready media queries with live preview.">
+<meta property="og:title" content="CSS Media Query Builder">
+<meta property="og:description" content="Visual builder for CSS @media rules with live preview and one-click copy.">
+<meta property="og:type" content="website">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0a0a;--card:#111827;--accent:#22c55e;--text:#e5e7eb;--border:#1f2937;--muted:#6b7280;--accent-dim:rgba(34,197,94,.12)}
+body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;line-height:1.6;min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+.container{max-width:1200px;margin:0 auto;padding:1.5rem}
+h1{font-size:1.5rem;font-weight:700;margin-bottom:.25rem}
+.subtitle{color:var(--muted);font-size:.875rem;margin-bottom:1.5rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:.75rem;padding:1.25rem}
+.card-title{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:1rem}
+/* Condition rows */
+.cond-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.625rem;flex-wrap:wrap}
+.cond-row label{font-size:.8rem;color:var(--muted);min-width:0;white-space:nowrap}
+select,input[type="number"],input[type="text"]{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:.375rem;padding:.35rem .5rem;font-size:.8rem;font-family:inherit;outline:none}
+select:focus,input[type="number"]:focus,input[type="text"]:focus{border-color:var(--accent)}
+select{padding-right:1.5rem}
+input[type="number"]{width:72px}
+.remove-cond{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:0 .25rem;line-height:1}
+.remove-cond:hover{color:#ef4444}
+.btn{display:inline-flex;align-items:center;gap:.4rem;background:var(--accent);color:#000;border:none;border-radius:.375rem;padding:.45rem .85rem;font-size:.8rem;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{opacity:.9}
+.btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn-outline:hover{background:var(--accent-dim)}
+.btn-sm{padding:.3rem .6rem;font-size:.75rem}
+/* Breakpoints */
+.breakpoints{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.bp-chip{padding:.3rem .7rem;border-radius:999px;border:1px solid var(--border);font-size:.75rem;cursor:pointer;background:var(--bg);color:var(--muted);transition:all .15s}
+.bp-chip:hover,.bp-chip.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+/* Output */
+.output-box{background:var(--bg);border:1px solid var(--border);border-radius:.5rem;padding:1rem;font-family:'SF Mono',SFMono-Regular,Consolas,'Liberation Mono',monospace;font-size:.82rem;line-height:1.7;white-space:pre-wrap;word-break:break-all;min-height:60px;position:relative}
+.output-box .kw{color:#c084fc}.output-box .val{color:#22c55e}.output-box .punc{color:var(--muted)}
+.copy-row{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.75rem}
+/* Slider track */
+.slider-row{display:flex;align-items:center;gap:.5rem;width:100%}
+input[type="range"]{-webkit-appearance:none;appearance:none;height:4px;background:var(--border);border-radius:2px;outline:none;flex:1;min-width:80px}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--accent);border-radius:50%;cursor:pointer}
+.slider-val{font-size:.8rem;color:var(--accent);min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+/* Preview */
+.preview-tabs{display:flex;gap:.5rem;margin-bottom:.75rem}
+.ptab{padding:.3rem .65rem;border-radius:.375rem;font-size:.75rem;cursor:pointer;background:var(--bg);border:1px solid var(--border);color:var(--muted);transition:all .15s}
+.ptab:hover,.ptab.active{border-color:var(--accent);color:var(--accent)}
+.preview-frame-wrap{background:#fff;border-radius:.5rem;overflow:hidden;position:relative}
+.preview-frame{width:100%;border:none;display:block;background:#fff;transition:width .3s}
+.preview-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.preview-dim{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.css-input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:.5rem;padding:.65rem;font-family:'SF Mono',SFMono-Regular,Consolas,'Liberation Mono',monospace;font-size:.8rem;resize:vertical;min-height:80px;outline:none;line-height:1.6}
+.css-input:focus{border-color:var(--accent)}
+/* Toggle */
+.toggle-group{display:flex;align-items:center;gap:.5rem}
+.toggle{position:relative;width:36px;height:20px;background:var(--border);border-radius:10px;cursor:pointer;transition:background .2s}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .2s}
+.toggle.on::after{transform:translateX(16px)}
+.add-row{margin-top:.5rem}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>CSS Media Query Builder</h1>
+  <p class="subtitle">Visually build @media rules — add conditions, pick breakpoints, preview live, then copy.</p>
+
+  <div class="grid">
+    <!-- LEFT COL -->
+    <div>
+      <!-- Breakpoints -->
+      <div class="card" style="margin-bottom:1.25rem">
+        <div class="card-title">Common Breakpoints</div>
+        <div class="breakpoints" id="breakpoints">
+          <span class="bp-chip" data-w="320" onclick="setBp(this)">Mobile <strong>320px</strong></span>
+          <span class="bp-chip" data-w="480" onclick="setBp(this)">Small <strong>480px</strong></span>
+          <span class="bp-chip" data-w="768" onclick="setBp(this)">Tablet <strong>768px</strong></span>
+          <span class="bp-chip" data-w="1024" onclick="setBp(this)">Desktop <strong>1024px</strong></span>
+          <span class="bp-chip" data-w="1440" onclick="setBp(this)">Large <strong>1440px</strong></span>
+        </div>
+      </div>
+
+      <!-- Conditions builder -->
+      <div class="card" style="margin-bottom:1.25rem">
+        <div class="card-title">Conditions</div>
+        <div id="conditions"></div>
+        <div class="add-row">
+          <button class="btn btn-outline btn-sm" onclick="addCondition()">+ Add Condition</button>
+        </div>
+      </div>
+
+      <!-- Generated output -->
+      <div class="card">
+        <div class="card-title">Generated @media</div>
+        <div class="output-box" id="output"></div>
+        <div class="copy-row">
+          <button class="btn btn-sm" onclick="exportMedia()">Export HTML</button>
+          <button class="btn btn-sm" onclick="copyMedia()">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COL: Preview -->
+    <div>
+      <div class="card">
+        <div class="card-title">Live Preview</div>
+        <label style="font-size:.75rem;color:var(--muted);display:block;margin-bottom:.35rem">CSS to test (applied inside matching @media)</label>
+        <textarea class="css-input" id="cssInput" placeholder=".box { background: lime; padding: 1rem; }">.box {
+  background: #22c55e;
+  color: #000;
+  padding: 1rem;
+  border-radius: 8px;
+  font-weight: bold;
+}</textarea>
+
+        <div class="preview-bar" style="margin-top:1rem">
+          <div class="preview-dim" id="previewDim">1024 × auto</div>
+          <div>
+            <label style="font-size:.75rem;color:var(--muted);margin-right:.25rem">Width</label>
+            <input type="range" id="previewSlider" min="200" max="1920" value="1024" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="preview-tabs">
+          <span class="ptab active" data-w="320" onclick="setPreview(this)">320</span>
+          <span class="ptab" data-w="480" onclick="setPreview(this)">480</span>
+          <span class="ptab" data-w="768" onclick="setPreview(this)">768</span>
+          <span class="ptab" data-w="1024" onclick="setPreview(this)">1024</span>
+          <span class="ptab" data-w="1440" onclick="setPreview(this)">1440</span>
+          <span class="ptab" data-w="0" onclick="setPreview(this)">Full</span>
+        </div>
+        <div class="preview-frame-wrap">
+          <iframe class="preview-frame" id="previewFrame" style="height:280px"></iframe>
+        </div>
+        <div style="margin-top:.5rem;text-align:right">
+          <span class="preview-dim" id="matchStatus"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──
+let condId = 0;
+const conditions = [];
+
+const FEATURES = [
+  { value:'width', label:'width', hasMinMax:true, hasSlider:true, unit:'px' },
+  { value:'height', label:'height', hasMinMax:true, hasSlider:true, unit:'px' },
+  { value:'device-width', label:'device-width', hasMinMax:true, hasSlider:true, unit:'px' },
+  { value:'orientation', label:'orientation', hasMinMax:false, options:['landscape','portrait'] },
+  { value:'resolution', label:'resolution', hasMinMax:true, hasSlider:false, unit:'dpi', min:72, max:600 },
+  { value:'prefers-color-scheme', label:'prefers-color-scheme', hasMinMax:false, options:['dark','light'] },
+  { value:'prefers-reduced-motion', label:'prefers-reduced-motion', hasMinMax:false, options:['reduce','no-preference'] },
+  { value:'hover', label:'hover', hasMinMax:false, options:['hover','none'] }
+];
+
+function getFeature(name){ return FEATURES.find(f=>f.value===name) }
+
+// ── Conditions ──
+function addCondition(preset){
+  const id = ++condId;
+  const cond = { id, feature:'width', prefix:'min', value:768, unit:'px' };
+  if(preset) Object.assign(cond, preset);
+  conditions.push(cond);
+  renderConditions();
+  generate();
+}
+
+function removeCondition(id){
+  const idx = conditions.findIndex(c=>c.id===id);
+  if(idx>-1) conditions.splice(idx,1);
+  renderConditions();
+  generate();
+}
+
+function updateCond(id, key, val){
+  const c = conditions.find(x=>x.id===id);
+  if(!c) return;
+  c[key] = val;
+  if(key==='feature'){
+    const f = getFeature(val);
+    if(f && f.hasSlider) c.unit = f.unit||'px';
+    if(f && f.options) c.value = f.options[0];
+    else if(f && f.unit==='dpi') c.value = 96;
+    else c.value = 768;
+  }
+  renderConditions();
+  generate();
+}
+
+function renderConditions(){
+  const el = document.getElementById('conditions');
+  if(!conditions.length){
+    el.innerHTML = '<p style="font-size:.8rem;color:var(--muted)">No conditions yet. Add one or pick a breakpoint.</p>';
+    return;
+  }
+  el.innerHTML = conditions.map(c=>{
+    const f = getFeature(c.feature);
+    let middle = '';
+    if(f.hasSlider){
+      const min = c.unit==='dpi'?72:0;
+      const max = c.unit==='dpi'?600:2000;
+      const v = Math.min(Math.max(Number(c.value)||0,min),max);
+      middle = `<div class="slider-row">
+        <input type="range" min="${min}" max="${max}" value="${v}" oninput="updateCond(${c.id},'value',this.value);this.nextElementSibling.textContent=this.value+'${c.unit}'">
+        <span class="slider-val">${v}${c.unit}</span>
+      </div>`;
+    } else if(f.hasMinMax && !f.hasSlider){
+      middle = `<input type="number" value="${c.value}" min="${f.min||0}" max="${f.max||9999}" oninput="updateCond(${c.id},'value',this.value)">`;
+    } else if(f.options){
+      middle = `<select onchange="updateCond(${c.id},'value',this.value)">${f.options.map(o=>`<option value="${o}"${c.value===o?' selected':''}>${o}</option>`).join('')}</select>`;
+    }
+    const prefixSel = f.hasMinMax ? `<select onchange="updateCond(${c.id},'prefix',this.value)">
+      <option value="min"${c.prefix==='min'?' selected':''}>min-</option>
+      <option value="max"${c.prefix==='max'?' selected':''}>max-</option>
+    </select>` : '';
+    return `<div class="cond-row">
+      ${prefixSel}
+      <select onchange="updateCond(${c.id},'feature',this.value)">${FEATURES.map(fe=>`<option value="${fe.value}"${c.feature===fe.value?' selected':''}>${fe.label}</option>`).join('')}</select>
+      ${middle}
+      <button class="remove-cond" onclick="removeCondition(${c.id})" title="Remove">&times;</button>
+    </div>`;
+  }).join('');
+}
+
+// ── Generate ──
+function generate(){
+  const parts = conditions.map(c=>{
+    const f = getFeature(c.feature);
+    if(f.options) return `( ${c.feature}: ${c.value} )`;
+    const prefix = f.hasMinMax ? (c.prefix+'-') : '';
+    const unit = f.unit||'px';
+    return `( ${prefix}${c.feature}: ${c.value}${unit} )`;
+  });
+  const raw = parts.length ? `@media ${parts.join(' and ')}` : '';
+  const el = document.getElementById('output');
+  if(!raw){ el.innerHTML = '<span style="color:var(--muted)">Add conditions to generate a media query.</span>'; updatePreview(); return; }
+  // Syntax highlight
+  let html = escHtml(raw);
+  html = html.replace(/@media/g,'<span class="kw">@media</span>');
+  html = html.replace(/(\d+)(px|dpi|dppx)/g,'<span class="val">$1$2</span>');
+  html = html.replace(/(min-|max-)/g,'<span class="kw">$1</span>');
+  html = html.replace(/(\(|\))/g,'<span class="punc">$1</span>');
+  el.innerHTML = html;
+  updatePreview();
+}
+
+function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+function getMediaText(){
+  if(!conditions.length) return '';
+  const parts = conditions.map(c=>{
+    const f = getFeature(c.feature);
+    if(f.options) return `( ${c.feature}: ${c.value} )`;
+    const prefix = f.hasMinMax ? (c.prefix+'-') : '';
+    const unit = f.unit||'px';
+    return `( ${prefix}${c.feature}: ${c.value}${unit} )`;
+  });
+  return `@media ${parts.join(' and ')}`;
+}
+
+// ── Breakpoints ──
+function setBp(chip){
+  document.querySelectorAll('.bp-chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  const w = parseInt(chip.dataset.w);
+  // Set preview
+  document.getElementById('previewSlider').value = w;
+  updatePreview();
+  // If no min-width condition, add one
+  if(!conditions.find(c=>c.feature==='width'&&c.prefix==='max')){
+    addCondition({feature:'width',prefix:'max',value:w,unit:'px'});
+  }
+}
+
+// ── Preview ──
+function setPreview(tab){
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  const w = parseInt(tab.dataset.w);
+  if(w===0){
+    document.getElementById('previewSlider').value = 1920;
+  } else {
+    document.getElementById('previewSlider').value = w;
+  }
+  updatePreview();
+}
+
+function updatePreview(){
+  const slider = document.getElementById('previewSlider');
+  const w = parseInt(slider.value);
+  const dimEl = document.getElementById('previewDim');
+  dimEl.textContent = `${w} × auto`;
+
+  const frame = document.getElementById('previewFrame');
+  // Scale frame to fit card width
+  const containerWidth = frame.parentElement.offsetWidth;
+  const scale = w > containerWidth ? containerWidth / w : 1;
+  frame.style.width = w + 'px';
+  frame.style.transform = `scale(${scale})`;
+  frame.style.transformOrigin = 'top left';
+  frame.style.height = (280 / scale) + 'px';
+
+  const css = document.getElementById('cssInput').value;
+  const media = getMediaText();
+  const html = `<!DOCTYPE html><html><head><style>
+    body{margin:0;padding:8px;font-family:system-ui;font-size:14px;color:#222;display:flex;align-items:center;justify-content:center;min-height:260px}
+    .box{background:#e5e7eb;padding:1rem;border-radius:8px;text-align:center}
+    ${media ? media+'{ .box{'+css+'} }' : ''}
+  </style></head><body>
+    <div class="box">Box — ${w}px wide</div>
+  </body></html>`;
+
+  // Check if media matches
+  const statusEl = document.getElementById('matchStatus');
+  const matches = checkMatch(w);
+  statusEl.textContent = matches ? '✓ Media matches' : '✗ No match';
+  statusEl.style.color = matches ? 'var(--accent)' : 'var(--muted)';
+
+  // Write to iframe
+  const doc = frame.contentDocument || frame.contentWindow.document;
+  doc.open();
+  doc.write(html);
+  doc.close();
+}
+
+function checkMatch(viewportW){
+  if(!conditions.length) return true;
+  return conditions.every(c=>{
+    const f = getFeature(c.feature);
+    if(f.options) return true; // can't verify easily
+    const v = Number(c.value)||0;
+    if(c.feature==='width'){
+      if(c.prefix==='min') return viewportW >= v;
+      if(c.prefix==='max') return viewportW <= v;
+    }
+    if(c.feature==='height') return true;
+    if(c.feature==='device-width') return true;
+    if(c.feature==='resolution') return true;
+    return true;
+  });
+}
+
+// ── Copy / Export ──
+function copyMedia(){
+  const text = getMediaText();
+  if(!text){ showToast('Nothing to copy'); return; }
+  const full = text + ' {\n  \n}';
+  navigator.clipboard.writeText(full).then(()=>showToast('Copied!')).catch(()=>{
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = full;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Copied!');
+  });
+}
+
+function exportMedia(){
+  const text = getMediaText();
+  if(!text){ showToast('Nothing to export'); return; }
+  const css = document.getElementById('cssInput').value;
+  const blob = new Blob([text+' {\n  '+css.split('\n').join('\n  ')+'\n}\n'], {type:'text/css'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'media-query.css';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Downloaded media-query.css');
+}
+
+// ── Toast ──
+function showToast(msg){
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style,{position:'fixed',bottom:'1.5rem',left:'50%',transform:'translateX(-50%)',background:'var(--accent)',color:'#000',padding:'.5rem 1.25rem',borderRadius:'.5rem',fontSize:'.85rem',fontWeight:'600',zIndex:'9999',opacity:'0',transition:'opacity .2s'});
+  document.body.appendChild(t);
+  requestAnimationFrame(()=>t.style.opacity='1');
+  setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),200)},1800);
+}
+
+// ── Init ──
+addCondition();
+</script>
+</body>
+</html>
